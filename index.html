@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Mi Paint</title>
+  <style>
+    body{
+      text-align:center;
+      background:url('fondo.jpg') center/cover; /* 🔹 */
+      font-family:'Times New Roman', Times, serif;
+    }
+    .fondo{
+      position:absolute;
+      width:900px;
+      height:700px;
+      background:url('fondo.jpg') center/cover; /* 🔹  */
+      border:2px solid black;
+      
+      z-index:0;
+    }
+    canvas{
+      position:absolute;
+      top:0;
+      left:0;
+      background:white;
+      z-index:1;
+    }
+    button{
+      margin:5px;
+      padding:10px;
+      font-family:'Times New Roman', Times, serif;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+  <h2>Pablo Paint</h2>
+
+  <div>
+    <button value="#ff0000" style="background:red;color:white;">Rojo</button>
+    <button value="#00ff00" style="background:green;color:white;">Verde</button>
+    <button value="#0000ff" style="background:blue;color:white;">Azul</button>
+    <button value="#ffff00" style="background:yellow;color:black;">Amarillo</button>
+    <button value="#000000" style="background:black;color:white;">Negro</button>
+  </div>
+
+  <div>
+    <button id="fino">Fino</button>
+    <button id="medio">Medio</button>
+    <button id="grueso">Grueso</button>
+    <button id="borrar" style="background:black;color:white;">Borrar</button>
+  </div>
+
+  <div style="position:relative;width:900px;height:700px;margin:auto;">
+    <div class="fondo"></div>
+    <canvas id="canvas" width="900" height="700"></canvas>
+  </div>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    let dibujando = false;
+    let color = "black";
+    let grosor = 3;
+    let historial = [];
+
+    function guardar(){
+      historial.push(canvas.toDataURL());
+    }
+
+    canvas.onmousedown = e=>{
+      dibujando = true;
+      ctx.beginPath();
+      ctx.moveTo(e.offsetX,e.offsetY);
+      guardar();
+    }
+
+    canvas.onmousemove = e=>{
+      if(!dibujando)return;
+      ctx.lineTo(e.offsetX,e.offsetY);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = grosor;
+      ctx.lineCap = "round";
+      ctx.stroke();
+    }
+
+    canvas.onmouseup = ()=>dibujando=false;
+
+    document.onclick = e=>{
+      if(e.target.value){
+        color = e.target.value;
+      }
+    }
+
+    fino.onclick = ()=>grosor=2;
+    medio.onclick = ()=>grosor=5;
+    grueso.onclick = ()=>grosor=10;
+
+    borrar.onclick = ()=>{
+      ctx.clearRect(0,0,canvas.width,canvas.height);
+    }
+
+    document.onkeydown = e=>{
+      if(e.ctrlKey && e.key==="z" && historial.length>0){
+        const img = new Image();
+        img.src = historial.pop();
+        img.onload = ()=>{
+          ctx.clearRect(0,0,canvas.width,canvas.height);
+          ctx.drawImage(img,0,0);
+        }
+      }
+    }
+  </script>
+</body>
+</html>
